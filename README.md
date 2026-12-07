@@ -4,8 +4,6 @@
 
 A sleek, futuristic, glassmorphic scientific calculator web application built with **HTML5**, **CSS3**, and **Vanilla JavaScript** — engineered with a custom zero-`eval()` mathematical expression parser, full keyboard support, memory registers, persistent calculation history, and responsive mobile-to-desktop layouts.
 
-> **Internship Project:** CodeAlpha Frontend Development Internship — **Task 02**  
-> **Repository Name:** `CodeAlpha_Calculator`
 
 ---
 
@@ -62,46 +60,6 @@ No frameworks (React, Angular, Vue), backends, API keys, or external runtime dep
 
 ---
 
-## Project Structure
-
-```text
-CodeAlpha_Calculator/
-├── index.html                  # Main application markup
-├── style.css                   # Glassmorphic dark/light theme & responsive styles
-├── calculator-engine.js        # Safe tokenizer, recursive-descent parser & evaluator
-├── script.js                   # UI controller, keyboard, memory & localStorage history
-├── README.md                   # Project documentation
-├── assets/
-│   ├── logo.svg                # Custom NOVA SVG logo
-│   ├── screenshot-desktop.png  # Desktop layout screenshot (1440×900)
-│   └── screenshot-mobile.png   # Mobile layout screenshot (375×812)
-└── tests/
-    └── calculator-tests.html   # Browser-runnable unit test suite (42 test cases)
-```
-
----
-
-## Installation & Running Locally
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/<your-username>/CodeAlpha_Calculator.git
-   cd CodeAlpha_Calculator
-   ```
-2. **Run the application:**
-   - **Direct open:** Double-click `index.html` to open it in any modern browser.
-   - **Local static server (recommended):**
-     ```bash
-     npx serve .
-     # or using Python:
-     python -m http.server 8080
-     ```
-     Then visit `http://localhost:8080`.
-3. **Run the unit tests:**
-   Open `tests/calculator-tests.html` in your browser to view live pass/fail results for all 42 test cases.
-
----
-
 ## Keyboard Shortcuts
 
 | Key | Action |
@@ -141,16 +99,6 @@ All expression parsing and evaluation is handled by `NovaEngine` inside `calcula
   - Examples: `50% = 0.5`, `200 × 15% = 30`, `(20 + 30)% = 0.5`.
 - **Modulo (`mod`)** is implemented as a **binary remainder operator** at the same precedence level as multiplication and division.
   - Example: `17 mod 5 = 2`.
-
----
-
-## GitHub Pages Deployment
-
-1. Push the project files to a GitHub repository named `CodeAlpha_Calculator`.
-2. Go to **Settings → Pages** in your GitHub repository.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-4. Select the `main` branch and `/ (root)` folder, then click **Save**.
-5. Your live calculator will be published at `https://<your-username>.github.io/CodeAlpha_Calculator/`.
 
 ---
 
