@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA — Calculator Engine Test Suite</title>
+    <style>
+        :root {
+            --bg: #080B14;
+            --surface: #111827;
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --pass: #22D3EE;
+            --fail: #F43F5E;
+            --accent: #8B5CF6;
+            --border: rgba(148, 163, 184, 0.16);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 32px 20px;
+            line-height: 1.5;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        h1 { font-size: 1.4rem; letter-spacing: 0.04em; }
+        .summary {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+        .summary.all-pass { border-color: rgba(34, 211, 238, 0.5); color: var(--pass); }
+        .summary.has-fail { border-color: rgba(244, 63, 94, 0.5); color: var(--fail); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        th {
+            background: rgba(139, 92, 246, 0.12);
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+        }
+        td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-family: ui-monospace, monospace;
+        }
+        .badge.pass { background: rgba(34, 211, 238, 0.14); color: var(--pass); }
+        .badge.fail { background: rgba(244, 63, 94, 0.15); color: var(--fail); }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>NOVA — Calculation Engine Unit Tests</h1>
+                <p style="color: var(--muted); font-size: 0.85rem;">Automated verification of arithmetic, precedence, scientific functions, precision, and domain errors</p>
+            </div>
+            <div id="test-summary" class="summary">Running tests...</div>
+        </header>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Test Case</th>
+                    <th>Expression</th>
+                    <th>Expected</th>
+                    <th>Actual</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="test-results"></tbody>
+        </table>
+
+        <a href="../index.html" class="back-link">&larr; Back to NOVA Scientific Calculator</a>
+    </div>
+
+    <script src="../calculator-engine.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            const tests = [
+                // Required test cases from specification
+                { name: 'Addition', expr: '5 + 3', expected: 8 },
+                { name: 'Subtraction', expr: '10 - 4', expected: 6 },
+                { name: 'Multiplication', expr: '6 × 7', expected: 42 },
+                { name: 'Division', expr: '100 ÷ 5', expected: 20 },
+                { name: 'Operator Precedence', expr: '2 + 3 × 4', expected: 14 },
+                { name: 'Parentheses Override', expr: '(2 + 3) × 4', expected: 20 },
+                { name: 'Cube Superscript', expr: '2³', expected: 8 },
+                { name: 'Right-Associative Power', expr: '2^3^2', expected: 512 },
+                { name: 'Square Root', expr: '√144', expected: 12 },
+                { name: 'Cube Root', expr: '∛27', expected: 3 },
+                { name: 'Factorial 5!', expr: '5!', expected: 120 },
+                { name: 'Factorial 0!', expr: '0!', expected: 1 },
+                { name: 'Sine 30° (DEG)', expr: 'sin(30)', options: { angleMode: 'DEG' }, expected: 0.5 },
+                { name: 'Cosine 60° (DEG)', expr: 'cos(60)', options: { angleMode: 'DEG' }, expected: 0.5 },
+                { name: 'Tangent 45° (DEG)', expr: 'tan(45)', options: { angleMode: 'DEG' }, expected: 1 },
+                { name: 'Sine π/2 (RAD)', expr: 'sin(π/2)', options: { angleMode: 'RAD' }, expected: 1 },
+                { name: 'Common Log log(100)', expr: 'log(100)', expected: 2 },
+                { name: 'Natural Log ln(e)', expr: 'ln(e)', expected: 1 },
+                { name: 'Floating-Point Precision', expr: '0.1 + 0.2', expected: 0.3 },
+                { name: 'Division by Zero Error', expr: '1 ÷ 0', expectError: 'DIV_ZERO' },
+                { name: 'Negative Square Root Domain Error', expr: '√(-1)', expectError: 'DOMAIN_ERROR' },
+
+                // Extended scientific & edge-case tests
+                { name: 'Inverse Sine (DEG)', expr: 'sin⁻¹(0.5)', options: { angleMode: 'DEG' }, expected: 30 },
+                { name: 'Inverse Cosine (DEG)', expr: 'cos⁻¹(0.5)', options: { angleMode: 'DEG' }, expected: 60 },
+                { name: 'Inverse Tangent (DEG)', expr: 'tan⁻¹(1)', options: { angleMode: 'DEG' }, expected: 45 },
+                { name: 'Hyperbolic sinh(0)', expr: 'sinh(0)', expected: 0 },
+                { name: 'Hyperbolic cosh(0)', expr: 'cosh(0)', expected: 1 },
+                { name: 'Absolute Value', expr: 'abs(-42.5)', expected: 42.5 },
+                { name: 'Negative Cube Root', expr: '∛(-27)', expected: -3 },
+                { name: 'Percentage Postfix', expr: '200 × 15%', expected: 30 },
+                { name: 'Modulo Distinct from %', expr: '17 mod 5', expected: 2 },
+                { name: 'Scientific Notation Input', expr: '1.5E3 + 500', expected: 2000 },
+                { name: 'Implicit Multiplication', expr: '2(3 + 4)', expected: 14 },
+                { name: 'Unary Minus with Power', expr: '-2^2', expected: -4 },
+                { name: 'Parenthesized Negative Power', expr: '(-2)^2', expected: 4 },
+                { name: 'Negative Exponent', expr: '2^-3', expected: 0.125 },
+                { name: 'Previous Answer (ANS)', expr: 'ANS × 2 + 1', options: { ans: 10 }, expected: 21 },
+                { name: 'Log Domain Error log(0)', expr: 'log(0)', expectError: 'DOMAIN_ERROR' },
+                { name: 'Natural Log Error ln(-5)', expr: 'ln(-5)', expectError: 'DOMAIN_ERROR' },
+                { name: 'Factorial Negative Error', expr: '(-3)!', expectError: 'DOMAIN_ERROR' },
+                { name: 'Factorial Non-Integer Error', expr: '2.5!', expectError: 'DOMAIN_ERROR' },
+                { name: 'Factorial Overflow Error', expr: '171!', expectError: 'OVERFLOW_ERROR' },
+                { name: 'tan(90°) Asymptote Error', expr: 'tan(90)', options: { angleMode: 'DEG' }, expectError: 'DOMAIN_ERROR' }
+            ];
+
+            const tbody = document.getElementById('test-results');
+            const summaryEl = document.getElementById('test-summary');
+            let passed = 0;
+            let failed = 0;
+
+            tests.forEach((tc, index) => {
+                const res = NovaEngine.evaluate(tc.expr, tc.options || {});
+                let isPass = false;
+                let expectedStr = '';
+                let actualStr = '';
+
+                if (tc.expectError) {
+                    expectedStr = `Error (${tc.expectError})`;
+                    if (!res.ok) {
+                        actualStr = `${res.errorType}: ${res.error}`;
+                        isPass = res.errorType === tc.expectError;
+                    } else {
+                        actualStr = `Value: ${res.formatted}`;
+                        isPass = false;
+                    }
+                } else {
+                    expectedStr = String(tc.expected);
+                    if (res.ok) {
+                        actualStr = String(res.value);
+                        isPass = Math.abs(res.value - tc.expected) < 1e-12;
+                    } else {
+                        actualStr = `Error: ${res.error}`;
+                        isPass = false;
+                    }
+                }
+
+                if (isPass) passed++;
+                else failed++;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${tc.name}</td>
+                    <td class="mono">${tc.expr}</td>
+                    <td class="mono">${expectedStr}</td>
+                    <td class="mono">${actualStr}</td>
+                    <td><span class="badge ${isPass ? 'pass' : 'fail'}">${isPass ? 'PASS' : 'FAIL'}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            summaryEl.textContent = `${passed}/${tests.length} Passed${failed ? ` (${failed} Failed)` : ''}`;
+            summaryEl.classList.add(failed === 0 ? 'all-pass' : 'has-fail');
+
+            // Expose results on window for automated verification
+            window.__NOVA_TEST_SUMMARY__ = { total: tests.length, passed, failed };
+        })();
+    </script>
+</body>
+</html>

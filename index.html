@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NOVA — Futuristic Glassmorphic Scientific Calculator built with HTML5, CSS3, and Vanilla JavaScript for CodeAlpha Frontend Development Internship Task 2.">
+    <title>NOVA — Scientific Calculator</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Ambient Animated Gradient Mesh Background -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-violet"></div>
+        <div class="ambient-orb orb-cyan"></div>
+        <div class="ambient-orb orb-indigo"></div>
+        <div class="ambient-grid"></div>
+    </div>
+
+    <div class="app-shell">
+        <!-- Application Header -->
+        <header class="app-header">
+            <div class="brand">
+                <img src="assets/logo.svg" alt="NOVA Logo" class="brand-logo" width="40" height="40">
+                <div class="brand-text">
+                    <h1 class="brand-title">NOVA</h1>
+                    <p class="brand-subtitle">Scientific Calculator</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button
+                    type="button"
+                    id="fullscreen-toggle"
+                    class="icon-btn"
+                    aria-label="Toggle fullscreen mode"
+                    title="Toggle fullscreen"
+                    data-tooltip="Fullscreen mode"
+                >
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <polyline points="9 21 3 21 3 15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                </button>
+
+                <button
+                    type="button"
+                    id="history-toggle"
+                    class="icon-btn"
+                    aria-label="Toggle calculation history panel"
+                    aria-expanded="true"
+                    aria-controls="history-panel"
+                    title="Toggle history"
+                    data-tooltip="Calculation history"
+                >
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                        <path d="M12 7v5l4 2"></path>
+                    </svg>
+                    <span id="history-badge" class="badge-dot" hidden></span>
+                </button>
+
+                <button
+                    type="button"
+                    id="theme-toggle"
+                    class="icon-btn"
+                    aria-label="Switch to light theme"
+                    title="Toggle light/dark theme"
+                    data-tooltip="Toggle theme"
+                >
+                    <!-- Sun icon (shown in dark mode) -->
+                    <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2"></path>
+                        <path d="M12 20v2"></path>
+                        <path d="m4.93 4.93 1.41 1.41"></path>
+                        <path d="m17.66 17.66 1.41 1.41"></path>
+                        <path d="M2 12h2"></path>
+                        <path d="M20 12h2"></path>
+                        <path d="m6.34 17.66-1.41 1.41"></path>
+                        <path d="m19.07 4.93-1.41 1.41"></path>
+                    </svg>
+                    <!-- Moon icon (shown in light mode) -->
+                    <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace: Calculator + History Panel -->
+        <main class="workspace" id="workspace">
+            <!-- Calculator Panel -->
+            <section class="calculator-card glass-panel" aria-label="Scientific Calculator">
+                <!-- Mode Switcher Bar -->
+                <div class="calc-toolbar">
+                    <div class="mode-switch" role="tablist" aria-label="Calculator mode">
+                        <button
+                            type="button"
+                            id="mode-standard"
+                            class="mode-tab"
+                            role="tab"
+                            aria-selected="false"
+                            data-mode="standard"
+                        >
+                            Standard
+                        </button>
+                        <button
+                            type="button"
+                            id="mode-scientific"
+                            class="mode-tab active"
+                            role="tab"
+                            aria-selected="true"
+                            data-mode="scientific"
+                        >
+                            Scientific
+                        </button>
+                    </div>
+
+                    <div class="toolbar-pills">
+                        <button
+                            type="button"
+                            id="angle-indicator"
+                            class="status-pill active"
+                            aria-label="Angle mode: Degrees. Click to switch to Radians"
+                            data-tooltip="Toggle DEG / RAD"
+                        >
+                            DEG
+                        </button>
+                        <button
+                            type="button"
+                            id="sci-notation-indicator"
+                            class="status-pill"
+                            aria-label="Toggle scientific notation display"
+                            aria-pressed="false"
+                            data-tooltip="Scientific notation format"
+                        >
+                            SCI
+                        </button>
+                        <span
+                            id="memory-indicator"
+                            class="status-pill memory-pill"
+                            aria-live="polite"
+                            aria-label="Memory empty"
+                            hidden
+                        >
+                            M
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Display Area -->
+                <div class="display-panel">
+                    <div class="display-top-row">
+                        <span class="display-status-label" id="ans-indicator" title="Previous answer">ANS: 0</span>
+                        <button
+                            type="button"
+                            id="copy-result-btn"
+                            class="copy-btn"
+                            aria-label="Copy result to clipboard"
+                            title="Copy result"
+                        >
+                            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                            </svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+
+                    <div
+                        id="expression-display"
+                        class="expression-display"
+                        aria-label="Current mathematical expression"
+                        tabindex="0"
+                    ></div>
+
+                    <div
+                        id="result-display"
+                        class="result-display"
+                        aria-live="polite"
+                        aria-label="Calculation result"
+                    >0</div>
+
+                    <div
+                        id="preview-display"
+                        class="preview-display"
+                        aria-live="polite"
+                    ></div>
+                </div>
+
+                <!-- Memory Row -->
+                <div class="memory-row" role="group" aria-label="Memory functions">
+                    <button type="button" class="btn btn-memory" data-action="mc" aria-label="Memory Clear" data-tooltip="Memory Clear">MC</button>
+                    <button type="button" class="btn btn-memory" data-action="mr" aria-label="Memory Recall" data-tooltip="Memory Recall">MR</button>
+                    <button type="button" class="btn btn-memory" data-action="m-plus" aria-label="Memory Add" data-tooltip="Add to Memory">M+</button>
+                    <button type="button" class="btn btn-memory" data-action="m-minus" aria-label="Memory Subtract" data-tooltip="Subtract from Memory">M−</button>
+                    <button type="button" class="btn btn-memory" data-action="ms" aria-label="Memory Store" data-tooltip="Store in Memory">MS</button>
+                </div>
+
+                <!-- Scientific Keypad -->
+                <div id="scientific-keypad" class="scientific-keypad" role="group" aria-label="Scientific functions">
+                    <!-- Row 1 -->
+                    <button type="button" id="btn-second" class="btn btn-sci btn-toggle" data-action="second" aria-pressed="false" aria-label="Secondary functions toggle" data-tooltip="Toggle inverse functions">2nd</button>
+                    <button type="button" id="btn-deg-rad" class="btn btn-sci" data-action="toggle-angle" aria-label="Switch between Degrees and Radians" data-tooltip="Angle unit (DEG / RAD)">DEG</button>
+                    <button type="button" class="btn btn-sci btn-trig" data-insert="sin(" data-alt-insert="sin⁻¹(" data-label="sin" data-alt-label="sin⁻¹" aria-label="Sine" data-tooltip="Sine — sin(x)">sin</button>
+                    <button type="button" class="btn btn-sci btn-trig" data-insert="cos(" data-alt-insert="cos⁻¹(" data-label="cos" data-alt-label="cos⁻¹" aria-label="Cosine" data-tooltip="Cosine — cos(x)">cos</button>
+                    <button type="button" class="btn btn-sci btn-trig" data-insert="tan(" data-alt-insert="tan⁻¹(" data-label="tan" data-alt-label="tan⁻¹" aria-label="Tangent" data-tooltip="Tangent — tan(x)">tan</button>
+
+                    <!-- Row 2 -->
+                    <button type="button" class="btn btn-sci" data-insert="²" aria-label="Square" data-tooltip="Square — x²">x²</button>
+                    <button type="button" class="btn btn-sci" data-insert="³" aria-label="Cube" data-tooltip="Cube — x³">x³</button>
+                    <button type="button" class="btn btn-sci" data-insert="^" data-key="^" aria-label="Power" data-tooltip="Power — xʸ">xʸ</button>
+                    <button type="button" class="btn btn-sci" data-insert="√(" aria-label="Square root" data-tooltip="Square root — √x">√x</button>
+                    <button type="button" class="btn btn-sci" data-insert="∛(" aria-label="Cube root" data-tooltip="Cube root — ∛x">∛x</button>
+
+                    <!-- Row 3 -->
+                    <button type="button" class="btn btn-sci btn-trig" data-insert="sinh(" data-alt-insert="sinh⁻¹(" data-label="sinh" data-alt-label="sinh⁻¹" aria-label="Hyperbolic sine" data-tooltip="Hyperbolic sine — sinh(x)">sinh</button>
+                    <button type="button" class="btn btn-sci btn-trig" data-insert="cosh(" data-alt-insert="cosh⁻¹(" data-label="cosh" data-alt-label="cosh⁻¹" aria-label="Hyperbolic cosine" data-tooltip="Hyperbolic cosine — cosh(x)">cosh</button>
+                    <button type="button" class="btn btn-sci btn-trig" data-insert="tanh(" data-alt-insert="tanh⁻¹(" data-label="tanh" data-alt-label="tanh⁻¹" aria-label="Hyperbolic tangent" data-tooltip="Hyperbolic tangent — tanh(x)">tanh</button>
+                    <button type="button" class="btn btn-sci" data-insert="ln(" aria-label="Natural logarithm" data-tooltip="Natural log — ln(x)">ln</button>
+                    <button type="button" class="btn btn-sci" data-insert="log(" aria-label="Common logarithm base 10" data-tooltip="Base-10 log — log(x)">log</button>
+
+                    <!-- Row 4 -->
+                    <button type="button" class="btn btn-sci" data-insert="e^(" aria-label="Exponential e to the power of x" data-tooltip="Exponential — eˣ">eˣ</button>
+                    <button type="button" class="btn btn-sci" data-insert="10^(" aria-label="Power of 10" data-tooltip="Power of 10 — 10ˣ">10ˣ</button>
+                    <button type="button" class="btn btn-sci" data-insert="abs(" aria-label="Absolute value" data-tooltip="Absolute value — |x|">|x|</button>
+                    <button type="button" class="btn btn-sci" data-action="reciprocal" aria-label="Reciprocal 1 divided by x" data-tooltip="Reciprocal — 1/x">1/x</button>
+                    <button type="button" class="btn btn-sci" data-insert="!" aria-label="Factorial" data-tooltip="Factorial — x!">x!</button>
+
+                    <!-- Row 5 -->
+                    <button type="button" class="btn btn-sci btn-const" data-insert="π" aria-label="Pi constant" data-tooltip="Pi constant (≈ 3.14159)">π</button>
+                    <button type="button" class="btn btn-sci btn-const" data-insert="e" aria-label="Euler's number e" data-tooltip="Euler's number (≈ 2.71828)">e</button>
+                    <button type="button" class="btn btn-sci" data-insert=" mod " aria-label="Modulo remainder" data-tooltip="Modulo remainder (a mod b)">mod</button>
+                    <button type="button" class="btn btn-sci" data-action="exp-notation" aria-label="Scientific notation exponent" data-tooltip="Exponent notation (×10ⁿ)">EXP</button>
+                    <button type="button" id="btn-sci-toggle" class="btn btn-sci" data-action="toggle-sci" aria-pressed="false" aria-label="Toggle scientific notation output" data-tooltip="Format result in scientific notation">F-E</button>
+                </div>
+
+                <!-- Standard Keypad -->
+                <div class="standard-keypad" role="group" aria-label="Standard keypad">
+                    <!-- Row 1 -->
+                    <button type="button" class="btn btn-action btn-danger" data-action="clear-all" data-key="Escape" aria-label="All Clear">AC</button>
+                    <button type="button" class="btn btn-action" data-action="clear-entry" aria-label="Clear Entry">CE</button>
+                    <button type="button" class="btn btn-action" data-action="backspace" data-key="Backspace" aria-label="Backspace">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                            <line x1="18" y1="9" x2="12" y2="15"></line>
+                            <line x1="12" y1="9" x2="18" y2="15"></line>
+                        </svg>
+                    </button>
+                    <button type="button" class="btn btn-op" data-insert="(" data-key="(" aria-label="Left parenthesis">(</button>
+
+                    <!-- Row 2 -->
+                    <button type="button" class="btn btn-op" data-insert=")" data-key=")" aria-label="Right parenthesis">)</button>
+                    <button type="button" class="btn btn-op" data-insert="%" data-key="%" aria-label="Percentage" data-tooltip="Percentage (÷ 100)">%</button>
+                    <button type="button" class="btn btn-action btn-ans" data-insert="ANS" aria-label="Previous Answer" data-tooltip="Insert previous result">ANS</button>
+                    <button type="button" class="btn btn-op" data-insert="÷" data-key="/" aria-label="Divide">÷</button>
+
+                    <!-- Row 3 -->
+                    <button type="button" class="btn btn-num" data-insert="7" data-key="7" aria-label="7">7</button>
+                    <button type="button" class="btn btn-num" data-insert="8" data-key="8" aria-label="8">8</button>
+                    <button type="button" class="btn btn-num" data-insert="9" data-key="9" aria-label="9">9</button>
+                    <button type="button" class="btn btn-op" data-insert="×" data-key="*" aria-label="Multiply">×</button>
+
+                    <!-- Row 4 -->
+                    <button type="button" class="btn btn-num" data-insert="4" data-key="4" aria-label="4">4</button>
+                    <button type="button" class="btn btn-num" data-insert="5" data-key="5" aria-label="5">5</button>
+                    <button type="button" class="btn btn-num" data-insert="6" data-key="6" aria-label="6">6</button>
+                    <button type="button" class="btn btn-op" data-insert="−" data-key="-" aria-label="Subtract">−</button>
+
+                    <!-- Row 5 -->
+                    <button type="button" class="btn btn-num" data-insert="1" data-key="1" aria-label="1">1</button>
+                    <button type="button" class="btn btn-num" data-insert="2" data-key="2" aria-label="2">2</button>
+                    <button type="button" class="btn btn-num" data-insert="3" data-key="3" aria-label="3">3</button>
+                    <button type="button" class="btn btn-op" data-insert="+" data-key="+" aria-label="Add">+</button>
+
+                    <!-- Row 6 -->
+                    <button type="button" class="btn btn-num" data-action="negate" aria-label="Toggle positive or negative sign">+/−</button>
+                    <button type="button" class="btn btn-num" data-insert="0" data-key="0" aria-label="0">0</button>
+                    <button type="button" class="btn btn-num" data-insert="." data-key="." aria-label="Decimal point">.</button>
+                    <button type="button" class="btn btn-equals" data-action="equals" data-key="Enter" aria-label="Equals">=</button>
+                </div>
+            </section>
+
+            <!-- History Backdrop (mobile/tablet drawer) -->
+            <div id="history-backdrop" class="history-backdrop" hidden></div>
+
+            <!-- Calculation History Panel -->
+            <aside
+                id="history-panel"
+                class="history-panel glass-panel"
+                aria-label="Calculation History"
+            >
+                <div class="history-header">
+                    <div class="history-title-wrap">
+                        <h2 class="history-title">History</h2>
+                        <span id="history-count" class="history-count">0</span>
+                    </div>
+                    <div class="history-header-actions">
+                        <button
+                            type="button"
+                            id="clear-history-btn"
+                            class="text-btn"
+                            aria-label="Clear all calculation history"
+                            disabled
+                        >
+                            Clear
+                        </button>
+                        <button
+                            type="button"
+                            id="close-history-btn"
+                            class="icon-btn icon-btn-sm mobile-only"
+                            aria-label="Close history drawer"
+                        >
+                            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Inline Clear Confirmation Banner -->
+                <div id="clear-confirm-bar" class="confirm-bar" hidden role="alertdialog" aria-label="Confirm clearing history">
+                    <span class="confirm-text">Clear all history?</span>
+                    <div class="confirm-actions">
+                        <button type="button" id="confirm-clear-yes" class="confirm-btn confirm-yes">Clear</button>
+                        <button type="button" id="confirm-clear-no" class="confirm-btn confirm-no">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- History Items List -->
+                <div id="history-list" class="history-list" role="list">
+                    <div id="history-empty" class="history-empty">
+                        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                            <line x1="8" y1="6" x2="16" y2="6"></line>
+                            <line x1="8" y1="10" x2="10" y2="10"></line>
+                            <line x1="14" y1="10" x2="16" y2="10"></line>
+                            <line x1="8" y1="14" x2="10" y2="14"></line>
+                            <line x1="14" y1="14" x2="16" y2="14"></line>
+                            <line x1="8" y1="18" x2="16" y2="18"></line>
+                        </svg>
+                        <p>No calculations yet</p>
+                        <span>Your expressions and results will appear here.</span>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p class="footer-credit">Built for CodeAlpha Frontend Development Internship — Task 02.</p>
+            <div class="tech-badges" aria-label="Technologies used">
+                <span class="tech-badge">HTML5</span>
+                <span class="tech-badge">CSS3</span>
+                <span class="tech-badge">Vanilla JS</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="calculator-engine.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
